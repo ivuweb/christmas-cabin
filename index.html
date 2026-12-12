@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#21110c">
+  <meta name="referrer" content="no-referrer">
+  <title>圣诞夜 · 雪中的小木屋</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="room.css">
+</head>
+<body>
+  <main aria-label="圣诞小屋">
+    <div id="viewport">
+      <div id="room">
+        <img src="winter.png" alt="雪夜的木屋里，橘猫蜷在壁炉旁。窗外是覆雪的松林，圣诞树下放着礼物。" draggable="false">
+        <canvas id="weather" aria-hidden="true"></canvas>
+        <canvas id="hearth" aria-hidden="true"></canvas>
+        <canvas id="lights" aria-hidden="true"></canvas>
+        <button class="spot" id="logs" aria-label="添一把柴"></button>
+        <button class="spot" id="stockings" aria-label="看一看圣诞袜"></button>
+        <button class="spot" id="glass" aria-label="改变窗外雪量"></button>
+        <button class="spot" id="tree" aria-label="调亮圣诞树" aria-pressed="false"></button>
+        <button class="spot" id="cat" aria-label="摸摸小猫"></button>
+        <button class="spot" id="gifts" aria-label="拆开圣诞贺卡"></button>
+      </div>
+    </div>
+    <div id="controls">
+      <nav id="views" aria-label="切换视角">
+        <button data-x="0">壁炉</button><button data-x=".566">雪景</button><button data-x="1">圣诞树</button><button data-x="all">全景</button>
+      </nav>
+      <div id="status" role="status"></div>
+      <div id="bar" role="group" aria-label="氛围设置">
+        <button id="audio" aria-label="炉火声" aria-pressed="false" data-tip="开启炉火声">
+          <svg viewBox="0 0 24 24"><path d="M11 4 5.8 8.5H3a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h2.8L11 20z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/></svg>
+        </button>
+        <button id="music" aria-label="八音盒" aria-pressed="false" data-tip="播放八音盒">
+          <svg viewBox="0 0 24 24"><path d="M9 17.6V6l11-2.8V15M9 9l11-2.8"/><ellipse cx="6" cy="18" rx="3" ry="2.45" transform="rotate(-17 6 18)"/><ellipse cx="17" cy="15.4" rx="3" ry="2.45" transform="rotate(-17 17 15.4)"/></svg>
+        </button>
+        <button id="snow" aria-label="调整雪量" data-tip="大雪 · 点击切换">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20m-3-18 3 3 3-3M9 20l3-3 3 3M3.34 7l17.32 10M3.6 10.6l4.1-1.1-1.1-4.1m10.8 13.2-1.1-4.1 4.1-1.1M3.34 17 20.66 7M6.6 18.6l1.1-4.1-4.1-1.1m16.8-2.8-4.1-1.1 1.1-4.1"/></svg>
+        </button>
+        <span class="rule"></span>
+        <button id="full" aria-label="全屏" data-tip="全屏" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path class="off" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/><path class="on" d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></svg>
+        </button>
+      </div>
+    </div>
+    <dialog id="note" aria-labelledby="secret">
+      <button class="dismiss" aria-label="收起纸条">×</button>
+      <div class="ornament" aria-hidden="true">✧　❄　✧</div>
+      <p id="secret">&#22307;&#35806;&#24555;&#20048;&#65281;</p>
+    </dialog>
+    <dialog id="card" aria-labelledby="wish">
+      <button id="close" class="dismiss" aria-label="收好贺卡">×</button>
+      <div class="ornament">✧　✦　✧</div>
+      <h1 id="wish" lang="en">Merry Christmas</h1>
+      <p>愿你回家的路上有雪，<br>推开门时有暖黄的灯。<br>圣诞快乐！</p>
+      <div class="seal">❄</div>
+    </dialog>
+  </main>
+  <script src="sound.js"></script>
+  <script src="fire.js"></script>
+  <script src="weather.js"></script>
+  <script src="room.js"></script>
+<script>
+(async function openStocking(){
+  const id=location.hash.slice(1).match(/^[0-9a-f]{32}/i);
+  if(!id || !crypto.subtle)return;
+  try{
+    const bytes=Uint8Array.from(id[0].match(/../g),s=>parseInt(s,16));
+    const key=await crypto.subtle.importKey("raw",bytes,"AES-GCM",false,["decrypt"]);
+    const data=Uint8Array.from(atob("15FaX62fGwVJD9FPBNY+W7qmBg0XKrrBraiN4pZ0mebSOU6IWmOUtuUKYIg1TF33mtap4A=="),ch=>ch.charCodeAt(0));
+    const msg=await crypto.subtle.decrypt({name:"AES-GCM",iv:data.slice(0,12)},key,data.slice(12));
+    document.getElementById("secret").textContent=new TextDecoder().decode(msg);
+  }catch{ /* Keep the public greeting for invalid links. */ }
+})();
+</script>
+</body>
+</html>
